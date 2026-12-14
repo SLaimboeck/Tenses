@@ -50,12 +50,21 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 <p>2. Klasse – alle Zeiten einzeln üben und anschließend gemischt</p>
 </div></header>
 <div class="wrap">
+<div id="login" style="position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px">
+ <div class="card" style="max-width:420px;width:100%">
+  <h2 style="margin-top:0">🇬🇧 English Tenses Trainer</h2>
+  <p>Bitte melde dich an: <b>Vorname und Initial des Nachnamens</b>, z. B. <i>Anna M.</i></p>
+  <input type="text" id="loginname" class="txt" placeholder="Vorname N." autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+  <div class="bad" id="loginerr" style="margin:6px 0"></div>
+  <button onclick="doLogin()">Los geht's →</button>
+  <p class="meta">Deine Ergebnisse werden an deine Lehrkraft gesendet.</p>
+ </div></div>
 <div class="printname">Name: ______________________ Klasse: ________ Datum: ____________</div>
 <div class="bar noprint" id="themes">
  🎨 <select id="theme"><option value="">Grün</option><option value="blue">Blau</option><option value="indigo">Indigo</option><option value="night">Night</option></select>
  <button class="sec" onclick="window.print()">🖨️ Drucken</button>
  <button class="sec" onclick="copyLink()">🔗 Link kopieren</button>
- <span class="meta" id="linkmsg"></span>
+ <span class="meta" id="linkmsg"></span> <span id="who" class="meta"></span> <button class="sec" onclick="logout()">Abmelden</button>
 </div>
 
 <div id="home">
@@ -88,6 +97,7 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
   <button class="sec" onclick="newRound(false,true)">↺ Neu starten</button>
  </div>
  <div class="card hide" id="result"></div>
+ <div class="meta" id="sendmsg"></div>
 </div>
 
 <div id="sprint" class="hide">
@@ -95,7 +105,7 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
  <div class="card"><h2 style="margin-top:0">⚡ Tense-Sprint</h2>
  <p>Welche Zeit steckt im Satz? 60 Sekunden – so viele richtige Antworten wie möglich!</p>
  <div class="big"><span id="sptime">60</span> s · Punkte: <span id="spscore">0</span> · Rekord: <span id="spbest">0</span></div>
- <div id="spq" style="margin-top:12px"></div>
+ <div id="spq" style="margin-top:12px"></div><div class="meta" id="sendmsg2"></div>
  <button id="spstart" onclick="startSprint()">▶ Start</button></div>
 </div>
 
@@ -103,6 +113,26 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 </div>
 
 <script>
+/* ---------- Anmeldung & Ergebnisversand ---------- */
+// HIER die Web-App-URL deines Google Apps Script einfügen (siehe Anleitung):
+const SHEET_URL="";
+let player=store_get("tenses_player","");
+function store_get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function doLogin(){
+ const v=document.getElementById("loginname").value.trim().replace(/\s+/g," ");
+ if(!/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\-]+ [A-ZÄÖÜ]\.$/.test(v)){document.getElementById("loginerr").textContent="Bitte so eingeben: Vorname und Initial des Nachnamens, z. B. Anna M.";return}
+ player=v;localStorage.setItem("tenses_player",JSON.stringify(v));updateWho();
+ document.getElementById("login").classList.add("hide");
+}
+function logout(){localStorage.removeItem("tenses_player");player="";location.reload()}
+function updateWho(){document.getElementById("who").textContent=player?"👤 "+player:""}
+function sendResult(d){
+ const m=document.getElementById("sendmsg");
+ if(!SHEET_URL){if(m)m.textContent="";return}
+ d.name=player;d.zeit=new Date().toISOString();
+ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)})
+  .then(()=>{if(m)m.textContent="📨 Ergebnis wurde an die Lehrkraft gesendet."}).catch(()=>{if(m)m.textContent="⚠️ Senden nicht möglich – bitte Internetverbindung prüfen."});
+}
 /* ---------- Daten ---------- */
 // Item: [Satz mit ___ , richtige Antworten (|), falsche Antworten (|)]
 const TENSES=[
@@ -179,6 +209,114 @@ const TENSES=[
 ["Tom ___ (not / come) to the party. He is ill.","will not come|won't come|is not going to come|isn't going to come|is not coming|isn't coming","did not come|has not come"],
 ["Wait! I ___ (help) you with the bags.","will help|'ll help","am going to help|helped"]]}
 ];
+
+const EXTRA={
+1:[
+["My brother ___ (play) football on Fridays.","plays","play|is playing"],
+["How often ___ you visit your grandparents?","do","does|are"],
+["The sun ___ (rise) in the east.","rises","rise|is rising"],
+["Tom and Lisa ___ (not / like) spinach.","do not like|don't like","does not like|are not liking"],
+["___ she speak French? – No, she doesn't.","does","do|is"],
+["My dad ___ (fix) the fence every spring.","fixes","fix|fixing"],
+["School ___ (start) at 7:45 in our village.","starts","start|is starting"],
+["I ___ (not / understand) this word.","do not understand|don't understand","does not understand|am not understanding"],
+["The train to Salzburg ___ (leave) at 9:15.","leaves","is leaving|leave"],
+["Cats ___ (catch) mice.","catch","catches|are catching"],
+["She ___ (wash) the dishes after dinner.","washes","wash|washs"],
+["What time ___ the bus arrive?","does","do|is"]],
+2:[
+["Where is Anna? – She ___ (feed) the chickens.","is feeding","feeds|fed"],
+["Hurry up! The bus ___ (come).","is coming","comes|came"],
+["I ___ (meet) my friends tomorrow evening. We have arranged it.","am meeting","meet|met"],
+["___ it still raining?","is","does|was"],
+["The children ___ (not / do) their homework now. They are playing.","are not doing|aren't doing","do not do|were not doing"],
+["Why ___ you laughing?","are","do|is"],
+["Dad ___ (repair) the roof at the moment.","is repairing","repairs|repaired"],
+["My cousins ___ (stay) with us this week.","are staying","stay|stayed"],
+["Look at that farmer! He ___ (drive) very fast.","is driving","drives|drove"],
+["The students ___ (write) a test right now.","are writing","write|were writing"],
+["I ___ (not / feel) well today.","am not feeling|'m not feeling","do not feel|was not feeling"],
+["More and more farms ___ (use) solar energy these days.","are using","use|used"]],
+3:[
+["Mozart ___ (be) born in Salzburg.","was","is|has been"],
+["We ___ (play) cards last Sunday.","played","have played|were played"],
+["When ___ you get home yesterday?","did","do|have"],
+["She ___ (give) me a present for my birthday.","gave","gived|has given"],
+["The farmer ___ (find) a lost lamb on Tuesday.","found","finded|has found"],
+["They ___ (not / come) to school because of the snow.","did not come|didn't come","did not came|were not coming"],
+["I ___ (lose) my keys on the way home.","lost","losed|have lost"],
+["Last year we ___ (drive) to Italy.","drove","drived|have driven"],
+["He ___ (eat) three pieces of cake at the party.","ate","eaten|has eaten"],
+["___ you see the match on TV last night?","did","do|have"],
+["The thief ___ (run) away when he heard the police.","ran","runned|has run"],
+["My grandmother ___ (grow) up on a farm.","grew","growed|has grown"]],
+4:[
+["I ___ (read) a book when the lights went out.","was reading","read|have read"],
+["What ___ you doing at 10 p.m. yesterday?","were","did|are"],
+["It ___ (rain) all day yesterday.","was raining","rains|has rained"],
+["The children ___ (play) in the garden at four o'clock.","were playing","are playing|was playing"],
+["We ___ (drive) to Linz when the car broke down.","were driving","drove|have driven"],
+["She ___ (not / pay) attention, so she missed the answer.","was not paying|wasn't paying","did not pay|were not paying"],
+["At this time last week we ___ (sit) on the beach.","were sitting","sat|are sitting"],
+["He cut his finger while he ___ (cook).","was cooking","cooked|were cooking"],
+["___ it snowing when you left?","was","did|is"],
+["I saw an accident while I ___ (wait) for the bus.","was waiting","waited|were waiting"],
+["The farmers ___ (harvest) the corn when the storm came.","were harvesting","harvested|was harvesting"],
+["When I called Ben, he ___ (take) a shower.","was taking","were taking|has taken"]],
+5:[
+["___ you ever ridden a horse?","have","did|are"],
+["She ___ (lose) her bag. She is looking for it.","has lost","lost|had lost"],
+["We ___ (visit) Vienna three times.","have visited","visited|are visiting"],
+["I ___ (not / see) him since Monday.","have not seen|haven't seen","did not see|have not saw"],
+["How long ___ you known Peter?","have","did|are"],
+["It's the best film I ___ (ever / see).","have ever seen","ever saw|had ever seen"],
+["The farmer ___ (already / sell) all the potatoes.","has already sold","has already selled|have already sold"],
+["My parents ___ (be) married for 20 years.","have been","were|are"],
+["He ___ (just / leave) the house.","has just left","have just left|is just leaving"],
+["___ she finished her project yet?","has","did|have"],
+["I ___ (never / eat) sushi.","have never eaten","never ate|have never ate"],
+["We ___ (study) English since the first grade.","have studied","studied|study"]],
+6:[
+["How long ___ you been waiting?","have","did|are"],
+["He ___ (work) on this farm since he was a boy.","has been working","worked|is working"],
+["We ___ (live) here for ten years.","have been living|have lived","lived|are living"],
+["Why are your boots so muddy? – I ___ (walk) through the fields.","have been walking","walked|am walking"],
+["It ___ (snow) since yesterday morning.","has been snowing","snowed|was snowing"],
+["The children ___ (play) outside all afternoon.","have been playing","played|were playing"],
+["She ___ (practise) the piano since three o'clock.","has been practising|has been practicing","practised|is practising"],
+["I ___ (not / feel) well for a week.","have not been feeling|haven't been feeling","did not feel|am not feeling"],
+["How long ___ it been raining?","has","have|did"],
+["They ___ (build) the new barn since March.","have been building","built|are building"],
+["You look tired. ___ you been sleeping badly?","have","did|are"],
+["Tom ___ (study) for the exam all week.","has been studying","studied|is studying"]],
+7:[
+["By the time we arrived, the concert ___ (already / begin).","had already begun","already began|has already begun"],
+["She said she ___ (not / eat) anything all day.","had not eaten|hadn't eaten","did not eat|has not eaten"],
+["After the farmer ___ (milk) the cows, he had breakfast.","had milked","has milked|have milked"],
+["I ___ (never / ride) a horse before that day.","had never ridden","never rode|have never ridden"],
+["They went home after they ___ (finish) the match.","had finished","had finish|have finished"],
+["The ground was wet because it ___ (rain) during the night.","had rained","has rained|was raining"],
+["He ___ (already / leave) when I called.","had already left","has already left|was already leaving"],
+["We were late because we ___ (miss) the bus.","had missed","have missed|were missing"],
+["Mia ___ (not / do) her homework, so the teacher was angry.","had not done|hadn't done","did not do|has not done"],
+["When I got to the station, the train ___ (leave).","had left","has left|was leaving"],
+["___ you finished your work before the guests arrived?","had","have|did"],
+["She was happy because she ___ (win) the race.","had won","has won|was winning"]],
+8:[
+["Don't worry, I ___ (call) you tonight.","will call|'ll call","called|have called"],
+["I ___ (study) medicine after school. I've decided.","am going to study|'m going to study","studied|study"],
+["Look out! You ___ (fall)!","are going to fall","fell|fall"],
+["Perhaps it ___ (be) sunny on Sunday.","will be|'ll be","is being|was"],
+["We ___ (have) a party on Saturday. Everyone is invited.","are going to have|are having","had|have had"],
+["I promise I ___ (not / tell) anybody.","will not tell|won't tell","do not tell|did not tell"],
+["She ___ (be) a doctor one day, I'm sure.","will be|'ll be","is being|was"],
+["Be careful! The glass ___ (break).","is going to break","broke|has broken"],
+["Oh, I forgot my wallet. I ___ (go) back and get it.","will go|'ll go","went|have gone"],
+["Next summer our school ___ (travel) to London.","is going to travel|will travel|is travelling|is traveling","traveled|has travelled"],
+["In 2050 people ___ (live) on Mars, I think.","will live","lived|are living"],
+["The farmer thinks the harvest ___ (be) good this year.","will be|is going to be","was|is being"]]
+};
+TENSES.forEach(t=>{if(EXTRA[t.id])t.items.push(...EXTRA[t.id])});
 const MIXED={id:9,name:"Alle Zeiten gemischt",icon:"🎯",rule:"<b>Tipp:</b> Suche zuerst das Signalwort (yesterday, since, now, tomorrow …) und entscheide dann, welche Zeit passt. Dann bilde die Form."};
 const SPRINT_ID=10;
 
@@ -238,8 +376,8 @@ function buildRound(){
  const r=mulberry(cur.seed*31+cur.mod*7+cur.level);
  const T=TENSES.find(t=>t.id===cur.mod);
  let pool;
- if(cur.mod===9){pool=[];TENSES.forEach(t=>t.items.forEach(i=>pool.push({it:i,t:t.name})));pool=shuffle(pool,r).slice(0,12)}
- else pool=shuffle(T.items.map(i=>({it:i,t:T.name})),r).slice(0,6);
+ if(cur.mod===9){pool=[];TENSES.forEach(t=>t.items.forEach(i=>pool.push({it:i,t:t.name})));pool=shuffle(pool,r).slice(0,15)}
+ else pool=shuffle(T.items.map(i=>({it:i,t:T.name})),r).slice(0,8);
  cur.tasks=pool.map(p=>{
   const [s,a,w]=p.it;const ans=a.split("|"),wr=w.split("|");
   return {s,ans,wr,tense:p.t,opts:shuffle([ans[0],...wr],r)}});
@@ -296,6 +434,7 @@ function checkAll(){
   if(pct>(progress[cur.mod]||0)){progress[cur.mod]=pct;store.set("tenses_progress",progress)}
   msg+=pct>=80?`<p class="ok">🏅 Modul gemeistert!</p>`:`<p>Ab 80 % gilt das Modul als gemeistert – versuche ein neues Beispiel.</p>`;
  }else{store.set("tenses_test_"+exNo(),pct);clearInterval(cur.timerId);$("checkbtn").disabled=true;msg+="<p>Abgegeben.</p>"}
+ sendResult({typ:cur.test?"Schularbeit":"Übung",modul:cur.mod,stufe:cur.level,beispiel:exNo(),richtig:ok,gesamt:cur.tasks.length,prozent:pct,mitLoesung:cur.showSol});
  $("result").innerHTML=msg;$("result").classList.remove("hide");
 }
 function toggleSol(){
@@ -340,6 +479,7 @@ function endSprint(){
  clearInterval(sp.id);sp.on=false;
  const best=store.get("tenses_sprint",0);let txt=`Zeit abgelaufen! Punkte: ${sp.score}`;
  if(sp.score>best){store.set("tenses_sprint",sp.score);txt+=" – 🏅 neuer Rekord!";$("spbest").textContent=sp.score}
+ sendResult({typ:"Sprint",modul:"Sprint",stufe:"-",beispiel:"-",richtig:sp.score,gesamt:"-",prozent:"-",mitLoesung:false});
  $("spq").innerHTML=`<div class="big">${txt}</div>`;$("spstart").textContent="▶ Nochmal";$("spstart").classList.remove("hide");
 }
 function stopSprint(){if(sp.on){clearInterval(sp.id);sp.on=false}}
@@ -351,6 +491,7 @@ $("theme").onchange=e=>{document.body.className=e.target.value;store.set("tenses
 renderHome();
 const h=location.hash.slice(1).match(/^m(\d+)-s([123])-(\d+)$/);
 if(h){cur.mod=+h[1];cur.level=+h[2];cur.seed=+h[3];buildRound();show("work")}
+updateWho();if(player)document.getElementById('login').classList.add('hide');
 </script>
 </body>
 </html>
