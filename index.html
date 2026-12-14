@@ -36,7 +36,7 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 .sol{color:var(--mute);font-size:.9rem;margin-top:4px}
 .tag{display:inline-block;font-size:.75rem;background:var(--accent2);padding:1px 7px;border-radius:10px;margin-left:6px;color:var(--mute)}
 .big{font-size:1.2rem;font-weight:700}
-.hide{display:none}
+.hide{display:none!important}
 .sprintbtn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px}
 .meta{color:var(--mute);font-size:.85rem}
 .pbar{height:10px;background:var(--accent2);border-radius:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent)}
@@ -46,8 +46,11 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 </head>
 <body>
 <header><div class="wrap" style="padding:0">
-<h1>🇬🇧 English Tenses Trainer</h1>
-<p>2. Klasse – alle Zeiten einzeln üben und anschließend gemischt</p>
+<div style="display:flex;align-items:center;gap:14px">
+<img src="lla-weitau-logo.png" alt="LLA Weitau – Landwirtschaftliche Landeslehransanstalt" style="height:44px;background:#fff;padding:5px 8px;border-radius:8px">
+<div><h1 style="margin:0">English Tenses Trainer</h1>
+<p style="margin:2px 0 0;opacity:.9;font-size:.9rem">2. Klasse – alle Zeiten einzeln üben und anschließend gemischt</p></div>
+</div>
 </div></header>
 <div class="wrap">
 <div id="login" style="position:fixed;inset:0;background:var(--bg);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px">
