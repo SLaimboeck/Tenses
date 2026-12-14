@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Tenses Trainer – 2. Klasse</title>
+<style>
+:root{--bg:#f4f7f2;--card:#fff;--ink:#1d2b22;--accent:#2e7d4f;--accent2:#e8f3ec;--ok:#1b8a3c;--bad:#c62828;--mute:#6b7a70}
+body.blue{--bg:#eef4fa;--accent:#1f5f99;--accent2:#e3eefa}
+body.indigo{--bg:#f1f0fa;--accent:#4a43b5;--accent2:#e6e4f8}
+body.night{--bg:#141a1f;--card:#1f2830;--ink:#e6eef2;--accent:#4cc38a;--accent2:#263640;--mute:#9bb0ba;--ok:#4cd07d;--bad:#ff7b7b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+header{background:var(--accent);color:#fff;padding:16px 14px;border-radius:0 0 14px 14px}
+header h1{margin:0;font-size:1.4rem} header p{margin:2px 0 0;opacity:.9;font-size:.9rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button,select,input{font:inherit}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+button.sec{background:var(--accent2);color:var(--ink);border:1px solid var(--accent)}
+button:disabled{opacity:.5}
+select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:1px solid #9aa;background:var(--card);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.mod{background:var(--card);border-radius:12px;padding:12px;cursor:pointer;border:2px solid transparent;box-shadow:0 1px 4px #0002}
+.mod:hover{border-color:var(--accent)} .mod small{color:var(--mute)} .mod b{display:block}
+.mod.done{border-color:var(--ok)}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 4px #0002}
+.rule{background:var(--accent2);border-left:5px solid var(--accent);padding:10px 12px;border-radius:8px;font-size:.95rem}
+.task{padding:10px 0;border-bottom:1px solid #8883}
+.task:last-child{border:0}
+.task .s{font-size:1.05rem}
+.opts label{display:inline-block;margin:6px 8px 0 0;padding:6px 10px;border:1px solid var(--accent);border-radius:8px;cursor:pointer}
+.opts input{margin-right:5px}
+.txt{width:100%;margin-top:6px}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.sol{color:var(--mute);font-size:.9rem;margin-top:4px}
+.tag{display:inline-block;font-size:.75rem;background:var(--accent2);padding:1px 7px;border-radius:10px;margin-left:6px;color:var(--mute)}
+.big{font-size:1.2rem;font-weight:700}
+.hide{display:none}
+.sprintbtn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px}
+.meta{color:var(--mute);font-size:.85rem}
+.pbar{height:10px;background:var(--accent2);border-radius:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent)}
+@media print{header .bar,.bar,button,#themes,.noprint{display:none!important}body{background:#fff;color:#000}.card,.mod{box-shadow:none;border:1px solid #999}.printname{display:block!important}}
+.printname{display:none;margin:10px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0">
+<h1>🇬🇧 English Tenses Trainer</h1>
+<p>2. Klasse – alle Zeiten einzeln üben und anschließend gemischt</p>
+</div></header>
+<div class="wrap">
+<div class="printname">Name: ______________________ Klasse: ________ Datum: ____________</div>
+<div class="bar noprint" id="themes">
+ 🎨 <select id="theme"><option value="">Grün</option><option value="blue">Blau</option><option value="indigo">Indigo</option><option value="night">Night</option></select>
+ <button class="sec" onclick="window.print()">🖨️ Drucken</button>
+ <button class="sec" onclick="copyLink()">🔗 Link kopieren</button>
+ <span class="meta" id="linkmsg"></span>
+</div>
+
+<div id="home">
+ <div class="card"><div class="big">🏆 Mein Lernstand: <span id="mastered">0</span> / <span id="total">0</span> Module gemeistert</div>
+ <div class="pbar" style="margin-top:8px"><i id="pfill" style="width:0"></i></div>
+ <div class="meta">Ein Modul gilt als gemeistert bei mindestens 80 % in einer Runde (ohne Musterlösung).</div></div>
+ <h3>Wähle dein Modul:</h3>
+ <div class="grid" id="modgrid"></div>
+</div>
+
+<div id="work" class="hide">
+ <div class="bar noprint">
+  <button class="sec" onclick="goHome()">← Übersicht</button>
+  <label>Stufe: <select id="level" onchange="newRound(false)">
+   <option value="1">Stufe 1: Auswählen</option>
+   <option value="2">Stufe 2: Lücke ausfüllen</option>
+   <option value="3">Stufe 3: Ganzen Satz schreiben</option></select></label>
+  <span class="meta">Nr.: <b id="exno"></b></span>
+  <button class="sec" onclick="newRound(true)">🎲 Neues Beispiel</button>
+  <input type="text" id="loadno" placeholder="z. B. m1-s2-1001" size="14"><button class="sec" onclick="loadNo()">🔢 Laden</button>
+ </div>
+ <div class="card"><h2 id="mtitle" style="margin-top:0"></h2>
+  <div class="rule" id="mrule"></div>
+  <div id="timer" class="big hide"></div>
+ </div>
+ <div class="card" id="tasks"></div>
+ <div class="bar noprint">
+  <button onclick="checkAll()" id="checkbtn">✓ Alles prüfen</button>
+  <button class="sec" id="solbtn" onclick="toggleSol()">🔑 Musterlösung ein/aus</button>
+  <button class="sec" onclick="newRound(false,true)">↺ Neu starten</button>
+ </div>
+ <div class="card hide" id="result"></div>
+</div>
+
+<div id="sprint" class="hide">
+ <div class="bar noprint"><button class="sec" onclick="goHome()">← Übersicht</button></div>
+ <div class="card"><h2 style="margin-top:0">⚡ Tense-Sprint</h2>
+ <p>Welche Zeit steckt im Satz? 60 Sekunden – so viele richtige Antworten wie möglich!</p>
+ <div class="big"><span id="sptime">60</span> s · Punkte: <span id="spscore">0</span> · Rekord: <span id="spbest">0</span></div>
+ <div id="spq" style="margin-top:12px"></div>
+ <button id="spstart" onclick="startSprint()">▶ Start</button></div>
+</div>
+
+<p class="meta" style="margin-top:30px">Lernplattform-Entwurf · Fortschritt wird nur in diesem Browser gespeichert.</p>
+</div>
+
+<script>
+/* ---------- Daten ---------- */
+// Item: [Satz mit ___ , richtige Antworten (|), falsche Antworten (|)]
+const TENSES=[
+{id:1,name:"Present Simple",icon:"☀️",rule:"<b>Form:</b> I/you/we/they <i>work</i> – he/she/it <i>works</i>. Verneinung/Frage mit <i>do/does</i>.<br><b>Signalwörter:</b> always, usually, often, sometimes, never, every day.<br><b>Gebrauch:</b> Gewohnheiten, Fakten, Fahrpläne.",items:[
+["Our farmer ___ (get up) at five o'clock every day.","gets up","get up|is getting up"],
+["The cows ___ (not / give) much milk in winter.","do not give|don't give","does not give|are not giving"],
+["Mia ___ (go) to school by bus.","goes","go|is going"],
+["We usually ___ (have) lunch at noon.","have","are having|has"],
+["Water ___ (boil) at 100 degrees.","boils","is boiling|boiled"],
+["My parents ___ (not / own) a tractor.","do not own|don't own","does not own|are not owning"],
+["He never ___ (miss) the bus.","misses","miss|is missing"],
+["The shop ___ (open) at eight on Saturdays.","opens","open|is opening"]]},
+{id:2,name:"Present Continuous",icon:"🏃",rule:"<b>Form:</b> am/is/are + <i>verb-ing</i>.<br><b>Signalwörter:</b> now, at the moment, right now, Look!, Listen!<br><b>Gebrauch:</b> Handlung, die gerade passiert; feste Pläne.",items:[
+["Look! The calves ___ (run) across the field.","are running","run|ran"],
+["Be quiet! The baby ___ (sleep).","is sleeping","sleeps|slept"],
+["We ___ (not / watch) TV right now.","are not watching|aren't watching","do not watch|were not watching"],
+["Listen! Someone ___ (play) the guitar.","is playing","plays|play"],
+["I ___ (learn) English at the moment.","am learning","learn|learned"],
+["My sister ___ (not / help) me today.","is not helping|isn't helping","does not help|was not helping"],
+["The tractors ___ (work) in the field now.","are working","work|is working"],
+["It ___ (snow) outside – let's build a snowman!","is snowing","snows|snowed"]]},
+{id:3,name:"Past Simple",icon:"⏪",rule:"<b>Form:</b> regelmäßig <i>verb + ed</i>, unregelmäßig 2. Form (go – went). Verneinung/Frage mit <i>did</i> + Grundform.<br><b>Signalwörter:</b> yesterday, last week, in 2020, two days ago.<br><b>Gebrauch:</b> abgeschlossene Handlung in der Vergangenheit.",items:[
+["Yesterday I ___ (milk) the cows at six.","milked","milk|was milking"],
+["She ___ (not / go) to school last Monday.","did not go|didn't go","did not went|was not going"],
+["They ___ (buy) a new tractor in 2020.","bought","buyed|have bought"],
+["We ___ (see) a fox last night.","saw","seen|have seen"],
+["He ___ (write) a letter two days ago.","wrote","written|has written"],
+["The farmer ___ (not / sell) any eggs last week.","did not sell|didn't sell","did not sold|was not selling"],
+["Last summer we ___ (visit) our grandparents.","visited","have visited|visit"],
+["I ___ (take) the bus to school yesterday.","took","taken|was taking"]]},
+{id:4,name:"Past Continuous",icon:"⏳",rule:"<b>Form:</b> was/were + <i>verb-ing</i>.<br><b>Signalwörter:</b> while, when, at 8 o'clock last night.<br><b>Gebrauch:</b> Handlung, die zu einem Zeitpunkt in der Vergangenheit gerade lief (oft unterbrochen von einer Past-Simple-Handlung).",items:[
+["At eight o'clock last night I ___ (do) my homework.","was doing","did|have done"],
+["The cows ___ (graze) when the storm began.","were grazing","grazed|are grazing"],
+["She ___ (not / listen) when the teacher spoke.","was not listening|wasn't listening","did not listen|were not listening"],
+["While we ___ (have) dinner, the phone rang.","were having","had|was having"],
+["He broke his arm while he ___ (ride) his bike.","was riding","rode|were riding"],
+["The sun ___ (shine) when we left the house.","was shining","shone|were shining"],
+["They ___ (not / work) at 3 p.m. – they were on holiday.","were not working|weren't working","did not work|was not working"],
+["I ___ (walk) home when it started to rain.","was walking","walked|am walking"]]},
+{id:5,name:"Present Perfect",icon:"✅",rule:"<b>Form:</b> have/has + <i>3. Form</i> (Participle).<br><b>Signalwörter:</b> already, just, yet, ever, never, since, for.<br><b>Gebrauch:</b> Vergangenes mit Bezug zur Gegenwart; Zeitraum, der bis jetzt dauert.",items:[
+["I ___ (already / finish) my homework.","have already finished","already finished|am already finishing"],
+["She ___ (live) here since 2019.","has lived","lived|is living"],
+["We ___ (never / see) a bear.","have never seen","never saw|have never saw"],
+["He ___ (not / eat) breakfast yet.","has not eaten|hasn't eaten","did not eat|has not ate"],
+["They ___ (just / arrive).","have just arrived","just arrived|has just arrived"],
+["I ___ (know) him for ten years.","have known","knew|know"],
+["The farmer ___ (feed) the pigs. They are full now.","has fed","fed|was feeding"],
+["My brother ___ (break) his leg, so he can't play football.","has broken","broke|has broke"]]},
+{id:6,name:"Present Perfect Continuous",icon:"🔁",rule:"<b>Form:</b> have/has + <i>been</i> + <i>verb-ing</i>.<br><b>Signalwörter:</b> for, since, all day, lately, how long.<br><b>Gebrauch:</b> Handlung, die in der Vergangenheit begann und noch andauert oder gerade erst aufgehört hat (Dauer betont).",items:[
+["It ___ (rain) for three hours.","has been raining","rained|is raining"],
+["I ___ (wait) for you since 8 o'clock.","have been waiting","am waiting|waited"],
+["She ___ (learn) English for five years.","has been learning","learned|is learning"],
+["We ___ (work) in the garden all morning.","have been working","worked|were working"],
+["He ___ (not / sleep) well lately.","has not been sleeping|hasn't been sleeping","did not sleep|was not sleeping"],
+["The cows ___ (graze) here since April.","have been grazing","grazed|are grazing"],
+["They ___ (play) football since lunch.","have been playing","played|are playing"],
+["Her hands are dirty. She ___ (dig) in the field.","has been digging","dug|is digging"]]},
+{id:7,name:"Past Perfect",icon:"⏮️",rule:"<b>Form:</b> had + <i>3. Form</i>.<br><b>Signalwörter:</b> before, after, already, by the time, when.<br><b>Gebrauch:</b> Vorvergangenheit – etwas geschah <i>vor</i> einem anderen Ereignis in der Vergangenheit.",items:[
+["When I arrived, the bus ___ (already / leave).","had already left","already left|has already left"],
+["She ___ (not / eat) before she went to school.","had not eaten|hadn't eaten","did not eat|has not eaten"],
+["After he ___ (finish) his work, he went home.","had finished","finished|has finished"],
+["We ___ (never / see) snow before we moved to Tyrol.","had never seen","never saw|have never seen"],
+["The film ___ (already / start) when we got to the cinema.","had already started","already started|has already started"],
+["He was sad because he ___ (lose) his phone.","had lost","lost|has lost"],
+["They ___ (clean) the stable before the vet came.","had cleaned","cleaned|have cleaned"],
+["I could not open the door because I ___ (forget) my key.","had forgotten","forgot|have forgotten"]]},
+{id:8,name:"Future (will / going to)",icon:"🔮",rule:"<b>will + Grundform:</b> Vermutungen (I think …), spontane Entscheidungen, Versprechen.<br><b>am/is/are going to + Grundform:</b> Pläne und Absichten; Vorhersage mit Anzeichen (Look at the clouds!).<br><b>Signalwörter:</b> tomorrow, next week, soon, in 2030.",items:[
+["I think it ___ (rain) tomorrow.","will rain|'ll rain","is raining|rains"],
+["Look at the clouds! It ___ (rain).","is going to rain","will rain|rains"],
+["We ___ (visit) our cousins next weekend. We have bought the tickets.","are going to visit|are visiting","visited|visit"],
+["The phone is ringing. I ___ (answer) it!","will answer|'ll answer","am going to answer|answer"],
+["She ___ (not / pass) the test if she doesn't study.","will not pass|won't pass|is not going to pass|isn't going to pass","does not pass|has not passed"],
+["Next year I ___ (be) 16.","will be|am going to be|'ll be","am being|was"],
+["Tom ___ (not / come) to the party. He is ill.","will not come|won't come|is not going to come|isn't going to come|is not coming|isn't coming","did not come|has not come"],
+["Wait! I ___ (help) you with the bags.","will help|'ll help","am going to help|helped"]]}
+];
+const MIXED={id:9,name:"Alle Zeiten gemischt",icon:"🎯",rule:"<b>Tipp:</b> Suche zuerst das Signalwort (yesterday, since, now, tomorrow …) und entscheide dann, welche Zeit passt. Dann bilde die Form."};
+const SPRINT_ID=10;
+
+/* ---------- Hilfen ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function norm(x){x=x.toLowerCase().replace(/[’`´]/g,"'");
+ x=x.replace(/won't/g,"will not").replace(/can't/g,"cannot").replace(/n't/g," not")
+ .replace(/\b(he|she|it|that|there|what|who)'s (\w+)/g,(m,a,b)=>a+(/(en|ed|gone|done|got|had|been)$/.test(b)?" has ":" is ")+b)
+ .replace(/'ll/g," will").replace(/'m/g," am").replace(/'re/g," are").replace(/'ve/g," have").replace(/'d/g," had");
+ return x.replace(/[.,!?;:–]/g," ").replace(/\s+/g," ").trim()}
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+/* ---------- Zustand ---------- */
+let cur={mod:1,level:1,seed:1001,tasks:[],showSol:false,test:null,checked:false};
+let progress=store.get("tenses_progress",{});
+
+function testParams(){const q=new URLSearchParams(location.search);return q.get("test")?{min:parseInt(q.get("test"))||15}:null}
+
+function renderHome(){
+ const g=$("modgrid");g.innerHTML="";
+ let n=0;
+ TENSES.concat([MIXED]).forEach(m=>{
+  const best=progress[m.id]||0;if(best>=80)n++;
+  const d=document.createElement("div");d.className="mod"+(best>=80?" done":"");
+  d.innerHTML=`<small>MODUL ${m.id}</small><b>${m.icon} ${m.name}</b><small>Bestwert: ${best} %</small>`;
+  d.onclick=()=>openModule(m.id);g.appendChild(d)});
+ const s=document.createElement("div");s.className="mod";
+ s.innerHTML=`<small>⚡ SPRINT</small><b>Tense-Sprint</b><small>60 Sekunden · Rekord: ${store.get("tenses_sprint",0)}</small>`;
+ s.onclick=()=>showSprint();g.appendChild(s);
+ $("mastered").textContent=n;$("total").textContent=TENSES.length+1;
+ $("pfill").style.width=(100*n/(TENSES.length+1))+"%";
+}
+function show(id){["home","work","sprint"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
+function goHome(){stopSprint();clearInterval(cur.timerId);history.replaceState(null,"",location.pathname+location.search);renderHome();show("home")}
+
+function openModule(id){
+ cur.mod=id;cur.level=parseInt($("level").value)||1;
+ cur.seed=1001+Math.floor(Math.random()*8000);
+ buildRound();show("work");
+}
+function newRound(random,reset){
+ cur.level=parseInt($("level").value);
+ if(random)cur.seed=1001+Math.floor(Math.random()*8000);
+ buildRound();
+}
+function loadNo(){
+ const m=$("loadno").value.trim().toLowerCase().match(/^m(\d+)-s([123])-(\d+)$/);
+ if(!m){alert("Format: m1-s2-1001");return}
+ cur.mod=+m[1];cur.level=+m[2];cur.seed=+m[3];$("level").value=cur.level;buildRound();show("work");
+}
+function exNo(){return `m${cur.mod}-s${cur.level}-${cur.seed}`}
+
+function buildRound(){
+ const r=mulberry(cur.seed*31+cur.mod*7+cur.level);
+ const T=TENSES.find(t=>t.id===cur.mod);
+ let pool;
+ if(cur.mod===9){pool=[];TENSES.forEach(t=>t.items.forEach(i=>pool.push({it:i,t:t.name})));pool=shuffle(pool,r).slice(0,12)}
+ else pool=shuffle(T.items.map(i=>({it:i,t:T.name})),r).slice(0,6);
+ cur.tasks=pool.map(p=>{
+  const [s,a,w]=p.it;const ans=a.split("|"),wr=w.split("|");
+  return {s,ans,wr,tense:p.t,opts:shuffle([ans[0],...wr],r)}});
+ cur.showSol=false;cur.checked=false;cur.test=testParams();
+ $("level").value=cur.level;$("exno").textContent=exNo();
+ history.replaceState(null,"",location.pathname+location.search+"#"+exNo());
+ const m=T||MIXED;$("mtitle").innerHTML=`${m.icon} Modul ${m.id}: ${m.name}`;
+ $("mrule").innerHTML=m.rule;$("mrule").classList.toggle("hide",!!cur.test);
+ $("solbtn").classList.toggle("hide",!!cur.test);
+ $("result").classList.add("hide");$("checkbtn").disabled=false;
+ renderTasks();
+ if(cur.test)startTimer(cur.test.min);else{clearInterval(cur.timerId);$("timer").classList.add("hide")}
+}
+function lvlText(){return ["","Wähle die richtige Form.","Schreibe die richtige Form in die Lücke (Verb in Klammern).","Schreibe den ganzen Satz richtig auf."][cur.level]}
+function renderTasks(){
+ let h=`<p class="meta">${lvlText()}</p>`;
+ cur.tasks.forEach((t,i)=>{
+  const tag=cur.mod===9&&cur.showSol?`<span class="tag">${t.tense}</span>`:"";
+  let body;
+  if(cur.level===1){
+   const s=esc(t.s).replace("___","<b>_____</b>");
+   body=`<div class="s">${i+1}. ${s.replace(/\s\([^)]*\)/,"")}</div><div class="opts">`+
+    t.opts.map((o,k)=>`<label><input type="radio" name="q${i}" value="${esc(o)}"> ${esc(o)}</label>`).join("")+"</div>";
+  }else if(cur.level===2){
+   body=`<div class="s">${i+1}. ${esc(t.s).replace("___","<b>_____</b>")}</div><input class="txt" type="text" id="in${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+  }else{
+   body=`<div class="s">${i+1}. ${esc(t.s).replace("___","<b>…</b>")}</div><input class="txt" type="text" id="in${i}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ganzer Satz">`;
+  }
+  h+=`<div class="task" id="task${i}">${body}${tag}<div class="fb" id="fb${i}"></div><div class="sol hide" id="sol${i}">✔ ${esc(solText(t))}</div></div>`;
+ });
+ $("tasks").innerHTML=h;
+}
+function solText(t){return cur.level===3?t.s.replace("___",t.ans[0]):t.ans.join("  /  ")}
+function userAns(i){
+ if(cur.level===1){const c=document.querySelector(`input[name=q${i}]:checked`);return c?c.value:""}
+ return $("in"+i).value}
+function isRight(t,u){
+ if(!u.trim())return false;
+ if(cur.level===3){return t.ans.some(a=>norm(t.s.replace("___",a))===norm(u))}
+ return t.ans.some(a=>norm(a)===norm(u))}
+function checkAll(){
+ if(cur.test){const done=store.get("tenses_test_"+exNo(),null);
+  if(done&&!cur.checked){alert("Diese Schularbeit wurde schon abgegeben ("+done+" %).");return}}
+ let ok=0;
+ cur.tasks.forEach((t,i)=>{
+  const u=userAns(i),r=isRight(t,u);if(r)ok++;
+  $("fb"+i).innerHTML=r?'<span class="ok">✓ richtig</span>':(u.trim()?'<span class="bad">✗ falsch</span>':'<span class="bad">✗ keine Antwort</span>');
+ });
+ cur.checked=true;
+ const pct=Math.round(100*ok/cur.tasks.length);
+ let msg=`<div class="big">${ok} / ${cur.tasks.length} richtig (${pct} %)</div>`;
+ if(cur.showSol)msg+=`<p class="meta">Mit Musterlösung – zählt nicht für den Lernstand.</p>`;
+ else if(!cur.test){
+  if(pct>(progress[cur.mod]||0)){progress[cur.mod]=pct;store.set("tenses_progress",progress)}
+  msg+=pct>=80?`<p class="ok">🏅 Modul gemeistert!</p>`:`<p>Ab 80 % gilt das Modul als gemeistert – versuche ein neues Beispiel.</p>`;
+ }else{store.set("tenses_test_"+exNo(),pct);clearInterval(cur.timerId);$("checkbtn").disabled=true;msg+="<p>Abgegeben.</p>"}
+ $("result").innerHTML=msg;$("result").classList.remove("hide");
+}
+function toggleSol(){
+ cur.showSol=!cur.showSol;
+ cur.tasks.forEach((t,i)=>$("sol"+i).classList.toggle("hide",!cur.showSol));
+ if(cur.mod===9){document.querySelectorAll(".tag").forEach(e=>e.remove());if(cur.showSol)cur.tasks.forEach((t,i)=>{const s=document.querySelector(`#task${i} .s`);s.insertAdjacentHTML("afterend",`<span class="tag">${t.tense}</span>`)})}
+}
+function startTimer(min){
+ clearInterval(cur.timerId);let left=min*60;const el=$("timer");el.classList.remove("hide");
+ const tick=()=>{const m=Math.floor(left/60),s=left%60;el.textContent=`📝 Schularbeit – Zeit: ${m}:${String(s).padStart(2,"0")}`;
+  if(left--<=0){clearInterval(cur.timerId);checkAll()}};
+ tick();cur.timerId=setInterval(tick,1000);
+}
+function copyLink(){
+ const url=location.href;
+ (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>$("linkmsg").textContent="Link kopiert!").catch(()=>prompt("Link:",url));
+ setTimeout(()=>$("linkmsg").textContent="",2500);
+}
+
+/* ---------- Sprint ---------- */
+let sp={on:false,score:0,left:60,id:null,cur:null};
+function showSprint(){show("sprint");$("spbest").textContent=store.get("tenses_sprint",0);$("spq").innerHTML="";$("spstart").classList.remove("hide")}
+function startSprint(){
+ sp={on:true,score:0,left:60,id:null,cur:null};$("spscore").textContent=0;$("spstart").classList.add("hide");
+ nextSprint();
+ sp.id=setInterval(()=>{sp.left--;$("sptime").textContent=sp.left;if(sp.left<=0)endSprint()},1000);
+}
+function nextSprint(){
+ const t=TENSES[Math.floor(Math.random()*TENSES.length)];
+ const it=t.items[Math.floor(Math.random()*t.items.length)];
+ const sentence=it[0].replace("___",it[1].split("|")[0]).replace(/\s\([^)]*\)/,"");
+ const others=shuffle(TENSES.filter(x=>x!==t),Math.random).slice(0,3);
+ const opts=shuffle([t,...others],Math.random);
+ sp.cur=t;
+ $("spq").innerHTML=`<div class="s big" style="margin-bottom:8px">${esc(sentence)}</div>`+opts.map(o=>`<button class="sec sprintbtn" data-n="${o.name}">${o.name}</button>`).join("");
+ document.querySelectorAll(".sprintbtn").forEach(b=>b.onclick=()=>{
+  if(!sp.on)return;
+  if(b.dataset.n===sp.cur.name){sp.score++;$("spscore").textContent=sp.score}
+  nextSprint()});
+}
+function endSprint(){
+ clearInterval(sp.id);sp.on=false;
+ const best=store.get("tenses_sprint",0);let txt=`Zeit abgelaufen! Punkte: ${sp.score}`;
+ if(sp.score>best){store.set("tenses_sprint",sp.score);txt+=" – 🏅 neuer Rekord!";$("spbest").textContent=sp.score}
+ $("spq").innerHTML=`<div class="big">${txt}</div>`;$("spstart").textContent="▶ Nochmal";$("spstart").classList.remove("hide");
+}
+function stopSprint(){if(sp.on){clearInterval(sp.id);sp.on=false}}
+
+/* ---------- Start ---------- */
+$("theme").value=store.get("tenses_theme","");
+document.body.className=$("theme").value;
+$("theme").onchange=e=>{document.body.className=e.target.value;store.set("tenses_theme",e.target.value)};
+renderHome();
+const h=location.hash.slice(1).match(/^m(\d+)-s([123])-(\d+)$/);
+if(h){cur.mod=+h[1];cur.level=+h[2];cur.seed=+h[3];buildRound();show("work")}
+</script>
+</body>
+</html>
