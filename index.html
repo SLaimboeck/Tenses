@@ -37,19 +37,38 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 .tag{display:inline-block;font-size:.75rem;background:var(--accent2);padding:1px 7px;border-radius:10px;margin-left:6px;color:var(--mute)}
 .big{font-size:1.2rem;font-weight:700}
 .hide{display:none!important}
+#hlogo{height:58px;width:auto;background:#fff;padding:7px 11px;border-radius:10px;box-shadow:0 1px 4px #0002}
+#qrbox{background:#fff;padding:6px;border-radius:10px;text-align:center;box-shadow:0 1px 4px #0002}
+#qrimg{width:96px;height:96px;display:block;image-rendering:pixelated}
+#qrhint{font-size:.62rem;color:#333;margin-top:3px}
 .sprintbtn{display:block;width:100%;text-align:left;margin:6px 0;padding:10px}
 .meta{color:var(--mute);font-size:.85rem}
 .pbar{height:10px;background:var(--accent2);border-radius:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent)}
-@media print{header .bar,.bar,button,#themes,.noprint{display:none!important}body{background:#fff;color:#000}.card,.mod{box-shadow:none;border:1px solid #999}.printname{display:block!important}}
+@media print{
+ header .bar,.bar,button,#themes,.noprint{display:none!important}
+ body{background:#fff;color:#000}
+ .card,.mod{box-shadow:none;border:1px solid #999}
+ .printname{display:block!important}
+ #qrbox{display:block!important;box-shadow:none}
+ #hlogo{background:none!important;padding:0!important;box-shadow:none}
+ header{background:#fff!important;color:#000!important;border-bottom:2px solid #000}
+ #login{display:none!important}
+}
 .printname{display:none;margin:10px 0}
 </style>
 </head>
 <body>
 <header><div class="wrap" style="padding:0">
-<div style="display:flex;align-items:center;gap:14px">
-<img src="lla-weitau-logo.png" alt="LLA Weitau – Landwirtschaftliche Landeslehransanstalt" style="height:44px;background:#fff;padding:5px 8px;border-radius:8px">
+<div style="display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap">
+<div style="display:flex;align-items:center;gap:16px">
+<img id="hlogo" src="lla-weitau-logo.png" alt="LLA Weitau – Landwirtschaftliche Landeslehranstalt">
 <div><h1 style="margin:0">English Tenses Trainer</h1>
 <p style="margin:2px 0 0;opacity:.9;font-size:.9rem">Weiterführende Schule – alle Zeiten in drei Niveaus üben</p></div>
+</div>
+<div id="qrbox">
+<img id="qrimg" src="qr.png" alt="QR-Code zu dieser Seite">
+<div id="qrhint">QR-Code scannen</div>
+</div>
 </div>
 </div></header>
 <div class="wrap">
@@ -125,6 +144,7 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 </div>
 
 <script>
+
 /* ---------- Anmeldung & Ergebnisversand ---------- */
 // HIER die Web-App-URL deines Google Apps Script einfügen (siehe Anleitung):
 const SHEET_URL="";
@@ -578,6 +598,7 @@ renderHome();
 const h=location.hash.slice(1).match(/^m(\d+)-s([123])-(\d+)$/);
 if(h){cur.mod=+h[1];cur.level=+h[2];cur.seed=+h[3];buildRound();show("work")}
 updateWho();if(player)document.getElementById('login').classList.add('hide');
+(function(){const q=document.getElementById("qrimg");if(q)q.onerror=function(){document.getElementById("qrbox").style.display="none"}})();
 </script>
 </body>
 </html>
