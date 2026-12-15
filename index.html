@@ -71,9 +71,18 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 </div>
 
 <div id="home">
- <div class="card"><div class="big">🏆 Mein Lernstand: <span id="mastered">0</span> / <span id="total">0</span> Module gemeistert</div>
- <div class="pbar" style="margin-top:8px"><i id="pfill" style="width:0"></i></div>
- <div class="meta">Ein Modul gilt auf einem Niveau als gemeistert bei mindestens 80 % in einer Runde (ohne Musterlösung).</div></div>
+ <div class="card">
+  <div class="big">🏆 Mein Lernfortschritt: <span id="pct">0</span> %</div>
+  <div class="pbar" style="margin-top:8px"><i id="pfill" style="width:0"></i></div>
+  <div class="meta" style="margin-top:8px"><span id="mastered">0</span> von <span id="total">0</span> Feldern gemeistert (mind. 80 % im jeweiligen Niveau) · geübte Beispiele: <b id="rounds">0</b> · Ø Ergebnis: <b id="avg">–</b></div>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px">
+   <div class="mod" style="cursor:default"><small>STANDARD</small><b><span id="p1">0</span> %</b><small class="meta" id="b1">noch nicht geübt</small></div>
+   <div class="mod" style="cursor:default"><small>MITTEL</small><b><span id="p2">0</span> %</b><small class="meta" id="b2">noch nicht geübt</small></div>
+   <div class="mod" style="cursor:default"><small>SCHWER</small><b><span id="p3">0</span> %</b><small class="meta" id="b3">noch nicht geübt</small></div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px" id="ptable"></table>
+  <button class="sec" style="margin-top:10px" onclick="resetProgress()">↺ Lernfortschritt zurücksetzen</button>
+ </div>
  <h3>Wähle dein Modul:</h3>
  <div class="grid" id="modgrid"></div>
 </div>
@@ -321,6 +330,49 @@ const EXTRA={
 };
 TENSES.forEach(t=>{if(EXTRA[t.id])t.items.push(...EXTRA[t.id])});
 const MIXED={id:9,name:"Alle Zeiten gemischt",icon:"🎯",rule:"<b>Tipp:</b> Suche zuerst das Signalwort (yesterday, since, now, tomorrow …) und entscheide dann, welche Zeit passt. Dann bilde die Form."};
+function MODULES(){return TENSES.concat([MIXED,PS_PC,PAST_PS_PC])}
+const PS_PC={id:10,name:"Present Simple ↔ Present Progressive",icon:"🔄",rule:"<b>Wann welche Zeit?</b><br>· <b>Present Simple</b> für Gewohnheiten, Fakten und Fahrpläne – Signalwörter: always, usually, often, every day, never.<br>· <b>Present Progressive</b> für Handlungen, die gerade jetzt laufen, und für feste Pläne – Signalwörter: now, at the moment, Look!, Listen!<br>· Kein -ing bei Verben des Denkens und Fühlens: know, understand, like, want, believe.",items:[
+["Look! The cat ___ (sit) on the tractor.","is sitting","sits|sat"],
+["The cat usually ___ (sit) on the tractor in the morning.","sits","is sitting|sit"],
+["Every day my father ___ (drive) to the factory.","drives","is driving|drove"],
+["Can you be quiet? My father ___ (make) a phone call.","is making","makes|made"],
+["What ___ you usually do on Sundays?","do","are|did"],
+["What ___ you doing at the moment?","are","do|did"],
+["She ___ (not / want) a new bike. She is happy with hers.","does not want|doesn't want","is not wanting|did not want"],
+["I ___ (not / understand) this exercise. Can you help me?","do not understand|don't understand","am not understanding|did not understand"],
+["We ___ (meet) our teacher at nine tomorrow. It is arranged.","are meeting","meet|met"],
+["The shop ___ (open) at eight every morning.","opens","is opening|open"],
+["Hurry up! The train ___ (leave) in five minutes.","is leaving","leaves|left"],
+["My brother ___ (always / lose) his keys.","always loses|is always losing","is always lose|always lost"],
+["Listen! Somebody ___ (sing) in the garden.","is singing","sings|sang"],
+["They ___ (play) football every Friday afternoon.","play","are playing|played"],
+["Right now the children ___ (build) a snowman.","are building","build|built"],
+["I ___ (think) this film is boring.","think","am thinking|thought"],
+["Why ___ she crying? – She has lost her phone.","is","does|did"],
+["How often ___ he visit his grandmother?","does","is|did"],
+["This week we ___ (stay) at my uncle's farm.","are staying","stay|stayed"],
+["Water ___ (boil) at 100 degrees. Everyone knows that.","boils","is boiling|boiled"]]};
+
+const PAST_PS_PC={id:11,name:"Past Simple ↔ Past Progressive",icon:"🕰️",rule:"<b>Wann welche Zeit?</b><br>· <b>Past Simple</b> für abgeschlossene Handlungen nacheinander – Signalwörter: yesterday, last week, then, ago.<br>· <b>Past Progressive</b> für den Hintergrund, der gerade lief – Signalwörter: while, at 8 o'clock, as.<br>· Typisches Muster: <i>While I was doing my homework, the phone rang.</i> (Hintergrund = Progressive, Unterbrechung = Simple).",items:[
+["While I ___ (do) my homework, my sister came in.","was doing","did|have done"],
+["I ___ (do) my homework and then I went to bed.","did","was doing|have done"],
+["The farmers ___ (work) in the field when it started to rain.","were working","worked|are working"],
+["Yesterday the farmers ___ (work) from six till eight.","worked","were working|have worked"],
+["She ___ (read) a book when the lights went out.","was reading","read|has read"],
+["She ___ (read) three books last summer.","read","was reading|has read"],
+["At nine o'clock last night we ___ (watch) a film.","were watching","watched|watch"],
+["We ___ (watch) a film and then we went to bed.","watched","were watching|have watched"],
+["What ___ you doing at four o'clock yesterday?","were","did|are"],
+["What ___ you do last weekend?","did","were|do"],
+["The dog ___ (bark) while the postman ___ (open) the gate.","was barking|opened|opened|was barking","barks|opens|is barking|has opened"],
+["I ___ (walk) home when I ___ (meet) Tom.","was walking|met|met|was walking","walked|was meeting|am walking|meet"],
+["They ___ (not / listen) while the teacher ___ (explain) the rule.","were not listening|explained|did not listen|was explaining","are not listening|explains|have not listened|has explained"],
+["He ___ (break) his leg while he ___ (play) football.","broke|was playing|was breaking|played","has broken|is playing|breaks|were playing"],
+["The sun ___ (shine) and the birds ___ (sing) when we left.","was shining|were singing","shone|sang|has shone|are singing"],
+["First she ___ (feed) the animals, then she ___ (clean) the stable.","fed|cleaned","was feeding|was cleaning|has fed|has cleaned"],
+["While my mother ___ (cook), I ___ (set) the table.","was cooking|set|cooked|was setting","cooks|sets|has cooked|is setting"],
+["It ___ (rain) all morning, so we ___ (stay) inside.","was raining|stayed|rained|were staying","rains|stay|has rained|have stayed"]]};
+
 const SPRINT_ID=10;
 
 /* ---------- Hilfen ---------- */
@@ -337,23 +389,48 @@ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 
 /* ---------- Zustand ---------- */
 let cur={mod:1,level:1,seed:1001,tasks:[],showSol:false,test:null,checked:false};
-let progress=store.get("tenses_progress",{});
+let progress=store.get("tenses_progress",{});   // "mod-niveau" -> bestes Ergebnis in %
+function key(m,l){return m+"-"+l}
+function getBest(m,l){return progress[key(m,l)]||0}
+let stats=store.get("tenses_stats",{rounds:0,sum:0});
 
 function testParams(){const q=new URLSearchParams(location.search);return q.get("test")?{min:parseInt(q.get("test"))||15}:null}
 
 function renderHome(){
- const g=$("modgrid");g.innerHTML="";
- let n=0;
- TENSES.concat([MIXED]).forEach(m=>{
-  const best=progress[m.id]||0;if(best>=80)n++;
+ let done=0,total=0,rows="";
+ const list=TENSES.map(t=>({id:t.id,icon:t.icon,name:t.name})).concat([{id:9,icon:MIXED.icon,name:MIXED.name},{id:10,icon:PS_PC.icon,name:PS_PC.name},{id:11,icon:PAST_PS_PC.icon,name:PAST_PS_PC.name}]);
+ list.forEach(m=>{
+  const b=[1,2,3].map(l=>getBest(m.id,l));
+  b.forEach(x=>{total++;if(x>=80)done++});
+  rows+=`<tr><td style="padding:4px 6px 4px 0">${m.icon} ${m.name}</td>`+
+   b.map((x,i)=>`<td style="padding:4px 6px;text-align:right;${x>=80?"color:var(--ok);font-weight:600":"color:var(--mute)"}">${x?x+" %":"–"}</td>`).join("")+`</tr>`;
+ });
+ const pct=Math.round(100*done/total);
+ $("ptable").innerHTML=`<tr><th style="text-align:left;padding:4px 6px 4px 0" class="meta">Modul</th>`+
+  [1,2,3].map(l=>`<th style="text-align:right;padding:4px 6px" class="meta">${["","Standard","Mittel","Schwer"][l]}</th>`).join("")+`</tr>`+rows;
+ [1,2,3].forEach(l=>{
+  const vals=list.map(m=>getBest(m.id,l)).filter(x=>x>0);
+  const avg=vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):0;
+  $("p"+l).textContent=avg;
+  $("b"+l).textContent=vals.length?vals.filter(x=>x>=80).length+" / "+total/3+" gemeistert":"noch nicht geübt";
+ });
+ $("pct").textContent=pct;$("mastered").textContent=done;$("total").textContent=total;
+ $("pfill").style.width=pct+"%";
+ $("rounds").textContent=stats.rounds;
+ $("avg").textContent=stats.rounds?Math.round(stats.sum/stats.rounds)+" %":"–";
+ const grid=$("modgrid");grid.innerHTML="";
+ MODULES().forEach(m=>{
+  const best=Math.max(...[1,2,3].map(l=>getBest(m.id,l)));if(best>=80)0;
   const d=document.createElement("div");d.className="mod"+(best>=80?" done":"");
   d.innerHTML=`<small>MODUL ${m.id}</small><b>${m.icon} ${m.name}</b><small>Bestwert: ${best} %</small>`;
-  d.onclick=()=>openModule(m.id);g.appendChild(d)});
- const s=document.createElement("div");s.className="mod";
- s.innerHTML=`<small>⚡ SPRINT</small><b>Tense-Sprint</b><small>60 Sekunden · Rekord: ${store.get("tenses_sprint",0)}</small>`;
- s.onclick=()=>showSprint();g.appendChild(s);
- $("mastered").textContent=n;$("total").textContent=TENSES.length+1;
- $("pfill").style.width=(100*n/(TENSES.length+1))+"%";
+  d.onclick=()=>openModule(m.id);grid.appendChild(d)});
+ const sp=document.createElement("div");sp.className="mod";
+ sp.innerHTML=`<small>⚡ SPRINT</small><b>Tense-Sprint</b><small>60 Sekunden · Rekord: ${store.get("tenses_sprint",0)}</small>`;
+ sp.onclick=()=>showSprint();grid.appendChild(sp);
+}
+function resetProgress(){
+ if(!confirm("Lernfortschritt und Statistik wirklich löschen?"))return;
+ progress={};stats={rounds:0,sum:0};store.set("tenses_progress",progress);store.set("tenses_stats",stats);renderHome();
 }
 function show(id){["home","work","sprint"].forEach(x=>$(x).classList.toggle("hide",x!==id))}
 function goHome(){stopSprint();clearInterval(cur.timerId);history.replaceState(null,"",location.pathname+location.search);renderHome();show("home")}
@@ -381,6 +458,8 @@ function buildRound(){
  const T=TENSES.find(t=>t.id===cur.mod);
  let pool;
  if(cur.mod===9){pool=[];TENSES.forEach(t=>t.items.forEach(i=>pool.push({it:i,t:t.name})));pool=shuffle(pool,r).slice(0,15)}
+ else if(cur.mod===10||cur.mod===11){const M=cur.mod===10?PS_PC:PAST_PS_PC;
+  pool=shuffle(M.items.map(i=>({it:i,t:M.name})),r).slice(0,12)}
  else pool=shuffle(T.items.map(i=>({it:i,t:T.name})),r).slice(0,8);
  cur.tasks=pool.map(p=>{
   const [s,a,w]=p.it;const ans=a.split("|"),wr=w.split("|");
@@ -388,7 +467,7 @@ function buildRound(){
  cur.showSol=false;cur.checked=false;cur.test=testParams();
  $("level").value=cur.level;$("exno").textContent=exNo();
  history.replaceState(null,"",location.pathname+location.search+"#"+exNo());
- const m=T||MIXED;$("mtitle").innerHTML=`${m.icon} Modul ${m.id}: ${m.name}`;
+ const m=MODULES().find(x=>x.id===cur.mod)||MIXED;$("mtitle").innerHTML=`${m.icon} Modul ${m.id}: ${m.name}`;
  $("mrule").innerHTML=m.rule;$("mrule").classList.toggle("hide",!!cur.test);
  $("solbtn").classList.toggle("hide",!!cur.test);
  $("result").classList.add("hide");$("checkbtn").disabled=false;
@@ -399,7 +478,7 @@ function lvlText(){return ["","<b>Niveau Standard:</b> Wähle die richtige Form.
 function renderTasks(){
  let h=`<p class="meta">${lvlText()}</p>`;
  cur.tasks.forEach((t,i)=>{
-  const tag=cur.mod===9&&cur.showSol?`<span class="tag">${t.tense}</span>`:"";
+  const tag=cur.mod>=9&&cur.showSol?`<span class="tag">${t.tense}</span>`:"";
   let body;
   if(cur.level===1){
    const s=esc(t.s).replace("___","<b>_____</b>");
@@ -435,8 +514,11 @@ function checkAll(){
  let msg=`<div class="big">${ok} / ${cur.tasks.length} richtig (${pct} %)</div>`;
  if(cur.showSol)msg+=`<p class="meta">Mit Musterlösung – zählt nicht für den Lernstand.</p>`;
  else if(!cur.test){
-  if(pct>(progress[cur.mod]||0)){progress[cur.mod]=pct;store.set("tenses_progress",progress)}
-  msg+=pct>=80?`<p class="ok">🏅 Modul gemeistert!</p>`:`<p>Ab 80 % gilt das Modul als gemeistert – versuche ein neues Beispiel.</p>`;
+  if(pct>getBest(cur.mod,cur.level)){progress[key(cur.mod,cur.level)]=pct;store.set("tenses_progress",progress)}
+  stats.rounds++;stats.sum+=pct;store.set("tenses_stats",stats);
+  const nm=["","Standard","Mittel","Schwer"][cur.level], best=getBest(cur.mod,cur.level);
+  msg+=best>pct?`<p class="meta">Bestwert in ${nm}: ${best} %. Versuche ein neues Beispiel.</p>`
+   :(pct>=80?`<p class="ok">🏅 ${nm} gemeistert (${pct} %) – Bestwert gespeichert.</p>`:`<p>Ab 80 % gilt ${nm} als gemeistert – du brauchst noch ${80-pct} Punkte. Neues Beispiel?</p>`);
  }else{store.set("tenses_test_"+exNo(),pct);clearInterval(cur.timerId);$("checkbtn").disabled=true;msg+="<p>Abgegeben.</p>"}
  sendResult({typ:cur.test?"Schularbeit":"Übung",modul:cur.mod,stufe:cur.level,beispiel:exNo(),richtig:ok,gesamt:cur.tasks.length,prozent:pct,mitLoesung:cur.showSol});
  $("result").innerHTML=msg;$("result").classList.remove("hide");
@@ -444,7 +526,7 @@ function checkAll(){
 function toggleSol(){
  cur.showSol=!cur.showSol;
  cur.tasks.forEach((t,i)=>$("sol"+i).classList.toggle("hide",!cur.showSol));
- if(cur.mod===9){document.querySelectorAll(".tag").forEach(e=>e.remove());if(cur.showSol)cur.tasks.forEach((t,i)=>{const s=document.querySelector(`#task${i} .s`);s.insertAdjacentHTML("afterend",`<span class="tag">${t.tense}</span>`)})}
+ if(cur.mod>=9){document.querySelectorAll(".tag").forEach(e=>e.remove());if(cur.showSol)cur.tasks.forEach((t,i)=>{const s=document.querySelector(`#task${i} .s`);s.insertAdjacentHTML("afterend",`<span class="tag">${t.tense}</span>`)})}
 }
 function startTimer(min){
  clearInterval(cur.timerId);let left=min*60;const el=$("timer");el.classList.remove("hide");
