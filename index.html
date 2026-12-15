@@ -49,7 +49,7 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 <div style="display:flex;align-items:center;gap:14px">
 <img src="lla-weitau-logo.png" alt="LLA Weitau – Landwirtschaftliche Landeslehransanstalt" style="height:44px;background:#fff;padding:5px 8px;border-radius:8px">
 <div><h1 style="margin:0">English Tenses Trainer</h1>
-<p style="margin:2px 0 0;opacity:.9;font-size:.9rem">2. Klasse – alle Zeiten einzeln üben und anschließend gemischt</p></div>
+<p style="margin:2px 0 0;opacity:.9;font-size:.9rem">Weiterführende Schule – alle Zeiten in drei Niveaus üben</p></div>
 </div>
 </div></header>
 <div class="wrap">
@@ -73,7 +73,7 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 <div id="home">
  <div class="card"><div class="big">🏆 Mein Lernstand: <span id="mastered">0</span> / <span id="total">0</span> Module gemeistert</div>
  <div class="pbar" style="margin-top:8px"><i id="pfill" style="width:0"></i></div>
- <div class="meta">Ein Modul gilt als gemeistert bei mindestens 80 % in einer Runde (ohne Musterlösung).</div></div>
+ <div class="meta">Ein Modul gilt auf einem Niveau als gemeistert bei mindestens 80 % in einer Runde (ohne Musterlösung).</div></div>
  <h3>Wähle dein Modul:</h3>
  <div class="grid" id="modgrid"></div>
 </div>
@@ -81,10 +81,10 @@ select,input[type=text],input[type=number]{padding:7px;border-radius:8px;border:
 <div id="work" class="hide">
  <div class="bar noprint">
   <button class="sec" onclick="goHome()">← Übersicht</button>
-  <label>Stufe: <select id="level" onchange="newRound(false)">
-   <option value="1">Stufe 1: Auswählen</option>
-   <option value="2">Stufe 2: Lücke ausfüllen</option>
-   <option value="3">Stufe 3: Ganzen Satz schreiben</option></select></label>
+  <label>Niveau: <select id="level" onchange="newRound(false)">
+   <option value="1">Standard – Auswahl</option>
+   <option value="2">Mittel – Lücke füllen</option>
+   <option value="3">Schwer – ganzer Satz</option></select></label>
   <span class="meta">Nr.: <b id="exno"></b></span>
   <button class="sec" onclick="newRound(true)">🎲 Neues Beispiel</button>
   <input type="text" id="loadno" placeholder="z. B. m1-s2-1001" size="14"><button class="sec" onclick="loadNo()">🔢 Laden</button>
@@ -373,7 +373,8 @@ function loadNo(){
  if(!m){alert("Format: m1-s2-1001");return}
  cur.mod=+m[1];cur.level=+m[2];cur.seed=+m[3];$("level").value=cur.level;buildRound();show("work");
 }
-function exNo(){return `m${cur.mod}-s${cur.level}-${cur.seed}`}
+function exNo(){return `m${cur.mod}-n${cur.level}-${cur.seed}`}
+function oldExNo(){return `m${cur.mod}-s${cur.level}-${cur.seed}`}
 
 function buildRound(){
  const r=mulberry(cur.seed*31+cur.mod*7+cur.level);
@@ -394,7 +395,7 @@ function buildRound(){
  renderTasks();
  if(cur.test)startTimer(cur.test.min);else{clearInterval(cur.timerId);$("timer").classList.add("hide")}
 }
-function lvlText(){return ["","Wähle die richtige Form.","Schreibe die richtige Form in die Lücke (Verb in Klammern).","Schreibe den ganzen Satz richtig auf."][cur.level]}
+function lvlText(){return ["","<b>Niveau Standard:</b> Wähle die richtige Form.","<b>Niveau Mittel:</b> Schreibe die richtige Form des Verbs in Klammern in die Lücke.","<b>Niveau Schwer:</b> Schreibe den ganzen Satz mit der richtigen Zeit auf."][cur.level]}
 function renderTasks(){
  let h=`<p class="meta">${lvlText()}</p>`;
  cur.tasks.forEach((t,i)=>{
